@@ -83,7 +83,7 @@ class AudioBookViewModel(application: Application) : AndroidViewModel(applicatio
 
     val globalPosition: StateFlow<Long> = combine(currentTrack, currentPosition, _currentAudioBook) { track, pos, book ->
         if (track == null || book == null) return@combine 0L
-        
+
         val precedingDuration = book.audioFiles
             .takeWhile { it.id != track.id }
             .sumOf { it.duration }
@@ -193,8 +193,6 @@ class AudioBookViewModel(application: Application) : AndroidViewModel(applicatio
                 startTrackId = audioBook.lastPlayedTrackId ?: audioBook.audioFiles.find { it.uri == audioBook.lastPlayedUri }?.id,
                 startPositionMs = audioBook.lastPositionMs
             )
-
-            Log.v("dupa", "loaded=" + audioBook.lastPositionMs);
         }
         _currentAudioBook.value = audioBook
         _showPlayerScreen.value = true

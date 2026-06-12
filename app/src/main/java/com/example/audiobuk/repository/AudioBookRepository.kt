@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
 import android.media.MediaExtractor
-import android.util.Log
 
 class AudioBookRepository(private val context: Context) {
     private val db = AppDatabase.getDatabase(context)
@@ -155,7 +154,7 @@ class AudioBookRepository(private val context: Context) {
         return try {
             retriever.setDataSource(context, uri)
             retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0L
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             0L
         } finally {
             retriever.release()
@@ -174,7 +173,7 @@ class AudioBookRepository(private val context: Context) {
             // trackNumberStr can be "1", "1/10", etc.
             val trackNumber = trackNumberStr?.substringBefore('/')?.toIntOrNull()
             BasicMetadata(title, artist, trackNumber)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             BasicMetadata(null, null, null)
         } finally {
             retriever.release()
@@ -251,8 +250,6 @@ class AudioBookRepository(private val context: Context) {
         val playlist = musicDao.getPlaylistByUri(playlistUri.toString())
         if (playlist != null) {
 
-            Log.v("dupa", "save=" + positionMs);
-            Log.v("dupa", "save=" + System.currentTimeMillis());
             musicDao.updatePlaylist(playlist.copy(
                 lastPlayedAudioUri = audioUri.toString(),
                 lastPlayedTrackId = trackId,
