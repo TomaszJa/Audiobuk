@@ -164,6 +164,7 @@ class AudioPlayer(context: Context, private val onProgressUpdate: (String, Uri, 
             val metadata = MediaMetadata.Builder()
                 .setTitle(audioFile.title)
                 .setArtist(audioFile.artist)
+                .setDurationMs(audioFile.duration)
                 .build()
             
             // Check if there is another chapter in the same file after this one

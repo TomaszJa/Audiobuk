@@ -145,6 +145,7 @@ class PlaybackService : MediaLibraryService() {
                             val metadata = MediaMetadata.Builder()
                                 .setTitle(audioFile.title)
                                 .setArtist(audioFile.artist)
+                                .setDurationMs(audioFile.duration)
                                 .build()
                             
                             val clippingConfiguration = MediaItem.ClippingConfiguration.Builder()
