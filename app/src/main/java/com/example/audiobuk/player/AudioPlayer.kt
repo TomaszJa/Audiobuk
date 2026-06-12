@@ -217,8 +217,8 @@ class AudioPlayer(context: Context, private val onProgressUpdate: (String, Uri, 
 
     fun seekTo(positionMs: Long) { mediaController?.seekTo(positionMs) }
     fun seekTo(itemIndex: Int, positionMs: Long) { mediaController?.seekTo(itemIndex, positionMs) }
-    fun seekForward() { mediaController?.let { it.seekTo(it.currentPosition + 10000) } }
-    fun seekBack() { mediaController?.let { it.seekTo((it.currentPosition - 10000).coerceAtLeast(0L)) } }
+    fun seekForward() { mediaController?.seekForward() }
+    fun seekBack() { mediaController?.seekBack() }
     fun next() { mediaController?.seekToNext() }
     fun previous() { mediaController?.seekToPrevious() }
     fun setPlaybackSpeed(speed: Float) { mediaController?.playbackParameters = PlaybackParameters(speed) }

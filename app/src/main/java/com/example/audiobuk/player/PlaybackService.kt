@@ -18,8 +18,6 @@ import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.example.audiobuk.MainActivity
-import com.example.audiobuk.model.AudioBook
-import com.example.audiobuk.model.AudioFile
 import com.example.audiobuk.repository.AudioBookRepository
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
@@ -72,6 +70,8 @@ class PlaybackService : MediaLibraryService() {
         player = ExoPlayer.Builder(this)
             .setAudioAttributes(audioAttributes, true)
             .setHandleAudioBecomingNoisy(true)
+            .setSeekBackIncrementMs(10000L)
+            .setSeekForwardIncrementMs(10000L)
             .build()
 
         player.addListener(object : Player.Listener {
