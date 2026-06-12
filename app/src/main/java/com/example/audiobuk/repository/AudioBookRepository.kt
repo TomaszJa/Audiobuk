@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import java.nio.ByteBuffer
 import android.media.MediaExtractor
+import android.util.Log
 
 class AudioBookRepository(private val context: Context) {
     private val db = AppDatabase.getDatabase(context)
@@ -249,6 +250,9 @@ class AudioBookRepository(private val context: Context) {
     suspend fun updatePlaybackState(playlistUri: Uri, trackId: String, audioUri: Uri, positionMs: Long) = withContext(Dispatchers.IO) {
         val playlist = musicDao.getPlaylistByUri(playlistUri.toString())
         if (playlist != null) {
+
+            Log.v("dupa", "save=" + positionMs);
+            Log.v("dupa", "save=" + System.currentTimeMillis());
             musicDao.updatePlaylist(playlist.copy(
                 lastPlayedAudioUri = audioUri.toString(),
                 lastPlayedTrackId = trackId,

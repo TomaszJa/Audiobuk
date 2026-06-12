@@ -12,7 +12,6 @@ import com.example.audiobuk.player.AudioPlayer
 import com.example.audiobuk.repository.AudioBookRepository
 import com.example.audiobuk.util.PreferenceManager
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 
@@ -84,6 +83,7 @@ class AudioBookViewModel(application: Application) : AndroidViewModel(applicatio
 
     val globalPosition: StateFlow<Long> = combine(currentTrack, currentPosition, _currentAudioBook) { track, pos, book ->
         if (track == null || book == null) return@combine 0L
+        
         val precedingDuration = book.audioFiles
             .takeWhile { it.id != track.id }
             .sumOf { it.duration }
@@ -107,21 +107,6 @@ class AudioBookViewModel(application: Application) : AndroidViewModel(applicatio
             _rootUri.value = savedUri
             observePlaylists()
             refreshLibrary(savedUri)
-        }
-        
-        startProgressSafetyNet()
-    }
-
-    private fun startProgressSafetyNet() {
-        viewModelScope.launch {
-            while (true) {
-                delay(10000)
-                if (isPlaying.value) {
-                    currentTrack.value?.let { track ->
-                        savePlaybackProgress(track.id, track.uri, currentPosition.value)
-                    }
-                }
-            }
         }
     }
 
@@ -208,6 +193,8 @@ class AudioBookViewModel(application: Application) : AndroidViewModel(applicatio
                 startTrackId = audioBook.lastPlayedTrackId ?: audioBook.audioFiles.find { it.uri == audioBook.lastPlayedUri }?.id,
                 startPositionMs = audioBook.lastPositionMs
             )
+
+            Log.v("dupa", "loaded=" + audioBook.lastPositionMs);
         }
         _currentAudioBook.value = audioBook
         _showPlayerScreen.value = true
