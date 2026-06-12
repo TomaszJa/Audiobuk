@@ -154,7 +154,7 @@ class AudioBookRepository(private val context: Context) {
         return try {
             retriever.setDataSource(context, uri)
             retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() ?: 0L
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             0L
         } finally {
             retriever.release()
@@ -173,7 +173,7 @@ class AudioBookRepository(private val context: Context) {
             // trackNumberStr can be "1", "1/10", etc.
             val trackNumber = trackNumberStr?.substringBefore('/')?.toIntOrNull()
             BasicMetadata(title, artist, trackNumber)
-        } catch (e: Exception) {
+        } catch (_: Exception) {
             BasicMetadata(null, null, null)
         } finally {
             retriever.release()
@@ -249,6 +249,7 @@ class AudioBookRepository(private val context: Context) {
     suspend fun updatePlaybackState(playlistUri: Uri, trackId: String, audioUri: Uri, positionMs: Long) = withContext(Dispatchers.IO) {
         val playlist = musicDao.getPlaylistByUri(playlistUri.toString())
         if (playlist != null) {
+
             musicDao.updatePlaylist(playlist.copy(
                 lastPlayedAudioUri = audioUri.toString(),
                 lastPlayedTrackId = trackId,

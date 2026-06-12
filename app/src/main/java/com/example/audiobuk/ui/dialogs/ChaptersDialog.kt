@@ -36,6 +36,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.audiobuk.R
 import com.example.audiobuk.model.AudioFile
+import com.example.audiobuk.util.formatTime
 
 @Composable
 fun ChaptersDialog(
@@ -97,6 +98,13 @@ fun ChaptersDialog(
                                     fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Normal,
                                     color = if (isCurrent) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                                 ) 
+                            },
+                            trailingContent = {
+                                Text(
+                                    text = formatTime(track.duration),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             },
                             modifier = Modifier.clickable { onSelect(track) },
                             leadingContent = {

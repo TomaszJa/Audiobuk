@@ -20,6 +20,7 @@ import com.google.common.util.concurrent.MoreExecutors
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(UnstableApi::class)
 class AudioPlayer(context: Context, private val onProgressUpdate: (String, Uri, Long) -> Unit) {
@@ -89,6 +90,7 @@ class AudioPlayer(context: Context, private val onProgressUpdate: (String, Uri, 
                 })
                 
                 scope.launch {
+                    var lastSaveTime = System.currentTimeMillis()
                     while (isActive) {
                         mediaController?.let { ctrl ->
                             _currentPosition.value = ctrl.currentPosition
@@ -96,8 +98,13 @@ class AudioPlayer(context: Context, private val onProgressUpdate: (String, Uri, 
                             val remaining = extras.getLong(PlaybackService.EXTRA_SLEEP_TIMER_REMAINING, 0L)
                             _sleepTimerRemaining.value = if (remaining > 0) remaining else null
                             _stopAfterCurrentTrack.value = extras.getBoolean(PlaybackService.EXTRA_STOP_CHAPTER, false)
+                            
+                            if (ctrl.isPlaying && System.currentTimeMillis() - lastSaveTime >= 10000) {
+                                saveCurrentState()
+                                lastSaveTime = System.currentTimeMillis()
+                            }
                         }
-                        delay(500)
+                        delay(500.milliseconds)
                     }
                 }
             } catch (e: Exception) {
@@ -153,15 +160,26 @@ class AudioPlayer(context: Context, private val onProgressUpdate: (String, Uri, 
     }
 
     fun playPlaylist(audioFiles: List<AudioFile>, startTrackId: String? = null, startPositionMs: Long = 0L) {
-        val mediaItems = audioFiles.map { audioFile ->
+        val mediaItems = audioFiles.mapIndexed { index, audioFile ->
             val metadata = MediaMetadata.Builder()
                 .setTitle(audioFile.title)
                 .setArtist(audioFile.artist)
+                .setDurationMs(audioFile.duration)
                 .build()
             
+            // Check if there is another chapter in the same file after this one
+            val hasFollowingChapterInSameFile = index < audioFiles.size - 1 && 
+                                               audioFiles[index + 1].uri == audioFile.uri
+
             val clippingConfiguration = MediaItem.ClippingConfiguration.Builder()
                 .setStartPositionMs(audioFile.startOffsetMs)
-                .setEndPositionMs(if (audioFile.duration > 0) audioFile.startOffsetMs + audioFile.duration else C.TIME_END_OF_SOURCE)
+                // Only clip the end if it's NOT the last chapter in this specific file.
+                // This allows ExoPlayer to play until the actual stream end, preventing early switching.
+                .setEndPositionMs(if (hasFollowingChapterInSameFile && audioFile.duration > 0) {
+                    audioFile.startOffsetMs + audioFile.duration
+                } else {
+                    C.TIME_END_OF_SOURCE
+                })
                 .build()
 
             MediaItem.Builder()
@@ -200,8 +218,8 @@ class AudioPlayer(context: Context, private val onProgressUpdate: (String, Uri, 
 
     fun seekTo(positionMs: Long) { mediaController?.seekTo(positionMs) }
     fun seekTo(itemIndex: Int, positionMs: Long) { mediaController?.seekTo(itemIndex, positionMs) }
-    fun seekForward() { mediaController?.let { it.seekTo(it.currentPosition + 10000) } }
-    fun seekBack() { mediaController?.let { it.seekTo((it.currentPosition - 10000).coerceAtLeast(0L)) } }
+    fun seekForward() { mediaController?.seekForward() }
+    fun seekBack() { mediaController?.seekBack() }
     fun next() { mediaController?.seekToNext() }
     fun previous() { mediaController?.seekToPrevious() }
     fun setPlaybackSpeed(speed: Float) { mediaController?.playbackParameters = PlaybackParameters(speed) }
