@@ -17,7 +17,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -25,8 +24,8 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.example.audiobuk.R
 import com.example.audiobuk.ui.components.*
+import com.example.audiobuk.ui.dialogs.OptionsDialog
 import com.example.audiobuk.viewmodel.AudioBookViewModel
-import com.example.audiobuk.viewmodel.SortOrder
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -41,15 +40,16 @@ fun LibraryScreen(viewModel: AudioBookViewModel) {
     val isRefreshing by viewModel.isRefreshing.collectAsState()
     val isGridView by viewModel.isGridView.collectAsState()
     val hideFinished by viewModel.hideFinished.collectAsState()
+    val playerLayout by viewModel.playerLayout.collectAsState()
     val configuration = LocalConfiguration.current
+
+    // Options State
+    var showOptionsDialog by remember { mutableStateOf(false) }
 
     // Help State
     var currentHelpStepIndex by remember { mutableIntStateOf(-1) }
     val helpSteps = listOf(
-        HelpStep(HelpTarget.LIB_FILTER, stringResource(R.string.help_step_lib_filter)),
-        HelpStep(HelpTarget.LIB_SORT, stringResource(R.string.help_step_lib_sort)),
-        HelpStep(HelpTarget.LIB_VIEW, stringResource(R.string.help_step_lib_view)),
-        HelpStep(HelpTarget.LIB_ROOT, stringResource(R.string.help_step_lib_root)),
+        HelpStep(HelpTarget.LIB_OPTIONS, stringResource(R.string.help_step_lib_options)),
         HelpStep(HelpTarget.LIB_SEARCH, stringResource(R.string.help_step_lib_search))
     )
     val targetCoordinates = remember { mutableStateMapOf<HelpTarget, LayoutCoordinates>() }
@@ -114,14 +114,8 @@ fun LibraryScreen(viewModel: AudioBookViewModel) {
             ) {
                 Column(modifier = Modifier.fillMaxSize()) {
                     LibraryHeader(
-                        sortOrder = sortOrder,
-                        isGridView = isGridView,
-                        hideFinished = hideFinished,
                         onHelpClick = { currentHelpStepIndex = 0 },
-                        onToggleHideFinished = { viewModel.toggleHideFinished() },
-                        onToggleSortOrder = { viewModel.toggleSortOrder() },
-                        onToggleViewMode = { viewModel.toggleViewMode() },
-                        onChangeRootDirectory = { launchDirectoryPicker() },
+                        onOptionsClick = { showOptionsDialog = true },
                         onGloballyPositioned = { target, coords -> targetCoordinates[target] = coords }
                     )
 
@@ -197,6 +191,21 @@ fun LibraryScreen(viewModel: AudioBookViewModel) {
                     targetCoordinates = targetCoordinates[helpSteps[currentHelpStepIndex].target],
                     onNext = { currentHelpStepIndex++ },
                     onDismiss = { currentHelpStepIndex = -1 }
+                )
+            }
+
+            if (showOptionsDialog) {
+                OptionsDialog(
+                    playerLayout = playerLayout,
+                    sortOrder = sortOrder,
+                    isGridView = isGridView,
+                    hideFinished = hideFinished,
+                    onPlayerLayoutChange = { viewModel.setPlayerLayout(it) },
+                    onToggleSortOrder = { viewModel.toggleSortOrder() },
+                    onToggleViewMode = { viewModel.toggleViewMode() },
+                    onToggleHideFinished = { viewModel.toggleHideFinished() },
+                    onChangeRootDirectory = { launchDirectoryPicker() },
+                    onDismiss = { showOptionsDialog = false }
                 )
             }
         }

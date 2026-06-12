@@ -10,6 +10,7 @@ import com.example.audiobuk.model.AudioBook
 import com.example.audiobuk.model.AudioFile
 import com.example.audiobuk.player.AudioPlayer
 import com.example.audiobuk.repository.AudioBookRepository
+import com.example.audiobuk.util.PlayerLayout
 import com.example.audiobuk.util.PreferenceManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.*
@@ -32,6 +33,9 @@ class AudioBookViewModel(application: Application) : AndroidViewModel(applicatio
 
     private val _hideFinished = MutableStateFlow(prefs.hideFinished)
     val hideFinished: StateFlow<Boolean> = _hideFinished
+
+    private val _playerLayout = MutableStateFlow(prefs.playerLayout)
+    val playerLayout: StateFlow<PlayerLayout> = _playerLayout
 
     val filteredPlaylists: StateFlow<List<AudioBook>> = combine(
         _playlists, _searchQuery, _sortOrder, _hideFinished
@@ -151,6 +155,11 @@ class AudioBookViewModel(application: Application) : AndroidViewModel(applicatio
     fun toggleHideFinished() {
         _hideFinished.value = !_hideFinished.value
         prefs.hideFinished = _hideFinished.value
+    }
+
+    fun setPlayerLayout(layout: PlayerLayout) {
+        _playerLayout.value = layout
+        prefs.playerLayout = layout
     }
 
     fun setRootUri(uri: Uri) {
