@@ -22,9 +22,11 @@ import com.example.audiobuk.ui.dialogs.ChapterSeekDialog
 import com.example.audiobuk.ui.dialogs.ChaptersDialog
 import com.example.audiobuk.ui.dialogs.PlaybackSpeedDialog
 import com.example.audiobuk.ui.dialogs.SleepTimerDialog
+import com.example.audiobuk.util.PlayerLayout
 import com.example.audiobuk.viewmodel.AudioBookViewModel
 import kotlinx.coroutines.delay
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
@@ -39,6 +41,7 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
     val stopAfterCurrentTrack by viewModel.stopAfterCurrentTrack.collectAsState()
     val sleepTimerRemaining by viewModel.sleepTimerRemaining.collectAsState()
     val currentPlaylist by viewModel.currentAudioBook.collectAsState()
+    val playerLayout by viewModel.playerLayout.collectAsState()
     
     var showSpeedDialog by remember { mutableStateOf(false) }
     var showSleepTimerDialog by remember { mutableStateOf(false) }
@@ -71,16 +74,19 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
     )
     val targetCoordinates = remember { mutableStateMapOf<HelpTarget, LayoutCoordinates>() }
 
-    LaunchedEffect(globalPosition) {
+    val effectivePosition = if (playerLayout == PlayerLayout.BOOK_PROGRESS) globalPosition else currentPosition
+    val effectiveDuration = if (playerLayout == PlayerLayout.BOOK_PROGRESS) totalDuration else chapterDuration
+
+    LaunchedEffect(effectivePosition) {
         val now = System.currentTimeMillis()
         if (!isCurrentlyDragging && now - lastSeekTime > 1000) {
-            sliderPosition = globalPosition
+            sliderPosition = effectivePosition
         }
     }
 
     LaunchedEffect(showUndoPrompt) {
         if (showUndoPrompt) {
-            delay(5000)
+            delay(5000.milliseconds)
             showUndoPrompt = false
         }
     }
@@ -154,7 +160,11 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
                 undoPosition = originalPositionBeforeSeek
                 showUndoPrompt = true
             }
-            viewModel.seekToGlobal(finalPos)
+            if (playerLayout == PlayerLayout.BOOK_PROGRESS) {
+                viewModel.seekToGlobal(finalPos)
+            } else {
+                viewModel.seekTo(finalPos)
+            }
             lastSeekTime = System.currentTimeMillis()
             isSliderActive = false
             isDraggingGesture = false
@@ -170,7 +180,7 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
                     currentTrack = currentTrack,
                     isPlaying = isPlaying,
                     sliderPosition = sliderPosition,
-                    totalDuration = totalDuration,
+                    totalDuration = effectiveDuration,
                     remainingInChapter = remainingInChapter,
                     playbackSpeed = playbackSpeed,
                     stopAfterCurrentTrack = stopAfterCurrentTrack,
@@ -179,7 +189,11 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
                     showUndoPrompt = showUndoPrompt,
                     undoPosition = undoPosition,
                     onUndo = {
-                        viewModel.seekToGlobal(undoPosition)
+                        if (playerLayout == PlayerLayout.BOOK_PROGRESS) {
+                            viewModel.seekToGlobal(undoPosition)
+                        } else {
+                            viewModel.seekTo(undoPosition)
+                        }
                         sliderPosition = undoPosition
                         lastSeekTime = System.currentTimeMillis()
                         showUndoPrompt = false
@@ -201,7 +215,7 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
                     },
                     onGestureEnd = onSeekFinished,
                     onGestureDelta = { deltaMs, precise -> 
-                        sliderPosition = (sliderPosition + deltaMs).coerceIn(0L, totalDuration)
+                        sliderPosition = (sliderPosition + deltaMs).coerceIn(0L, effectiveDuration)
                         isPrecise = precise
                     },
                     onChapterPopupRequest = { showChapterSeekDialog = true },
@@ -213,7 +227,7 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
                     currentTrack = currentTrack,
                     isPlaying = isPlaying,
                     sliderPosition = sliderPosition,
-                    totalDuration = totalDuration,
+                    totalDuration = effectiveDuration,
                     remainingInChapter = remainingInChapter,
                     playbackSpeed = playbackSpeed,
                     stopAfterCurrentTrack = stopAfterCurrentTrack,
@@ -222,7 +236,11 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
                     showUndoPrompt = showUndoPrompt,
                     undoPosition = undoPosition,
                     onUndo = {
-                        viewModel.seekToGlobal(undoPosition)
+                        if (playerLayout == PlayerLayout.BOOK_PROGRESS) {
+                            viewModel.seekToGlobal(undoPosition)
+                        } else {
+                            viewModel.seekTo(undoPosition)
+                        }
                         sliderPosition = undoPosition
                         lastSeekTime = System.currentTimeMillis()
                         showUndoPrompt = false
@@ -244,7 +262,7 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
                     },
                     onGestureEnd = onSeekFinished,
                     onGestureDelta = { deltaMs, precise -> 
-                        sliderPosition = (sliderPosition + deltaMs).coerceIn(0L, totalDuration)
+                        sliderPosition = (sliderPosition + deltaMs).coerceIn(0L, effectiveDuration)
                         isPrecise = precise
                     },
                     onChapterPopupRequest = { showChapterSeekDialog = true },

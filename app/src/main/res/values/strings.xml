@@ -52,6 +52,7 @@
     <string name="help_step_lib_view">Switch between Grid and List views.</string>
     <string name="help_step_lib_root">Select or change the root folder where your audiobooks are stored.</string>
     <string name="help_step_lib_search">Quickly find an audiobook by title or author.</string>
+    <string name="help_step_lib_options">Access library settings, view modes, and app appearance options here.</string>
     <string name="skip">SKIP</string>
     <string name="finish">FINISH</string>
     <string name="next_step">NEXT</string>
@@ -77,7 +78,18 @@
     <string name="precise_seeking_on">PRECISE SEEKING ON</string>
     <string name="standard_seeking">Standard Seeking</string>
     <string name="apply_position">APPLY POSITION</string>
-    <string name="cancel_uppercase">CANCEL</string>
+    <string name="cancel_uppercase">Cancel</string>
     <string name="current_chapter_placeholder">Current Chapter</string>
     <string name="music_note">Music note</string>
+
+    <!-- Options Dialog -->
+    <string name="options">Options</string>
+    <string name="appearance">Appearance</string>
+    <string name="player_layout_label">Player Progress Layout</string>
+    <string name="layout_book_progress">Whole Book Progress</string>
+    <string name="layout_chapter_progress">Current Chapter Progress</string>
+    <string name="library_settings">Library Settings</string>
+    <string name="view_mode_label">View Mode</string>
+    <string name="grid_view">Grid View</string>
+    <string name="list_view">List View</string>
 </resources>
