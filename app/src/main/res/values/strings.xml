@@ -70,6 +70,7 @@
     <string name="stop_at_end_of_chapter">Stop at end of chapter</string>
     <string name="chapters">Chapters</string>
     <string name="chapter_zoom">Chapter Zoom</string>
+    <string name="book_zoom">Book Zoom</string>
     <string name="done">Done</string>
     <string name="cancel">Cancel</string>
     <string name="set">Set</string>

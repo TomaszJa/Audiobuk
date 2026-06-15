@@ -25,7 +25,8 @@ import com.example.audiobuk.util.formatTime
 
 @Composable
 fun ChapterSeekDialog(
-    currentTrack: AudioFile?,
+    title: String,
+    subtitle: String,
     currentPosition: Long,
     duration: Long,
     onSeek: (Long) -> Unit,
@@ -46,8 +47,8 @@ fun ChapterSeekDialog(
         shape = RoundedCornerShape(32.dp),
         title = {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.chapter_zoom), style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.ExtraBold)
-                Text(currentTrack?.title ?: stringResource(R.string.current_chapter_placeholder), style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(title, style = MaterialTheme.typography.headlineMedium, color = Color.White, fontWeight = FontWeight.ExtraBold)
+                Text(subtitle, style = MaterialTheme.typography.titleMedium, color = Color.White.copy(alpha = 0.8f), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         },
         text = {

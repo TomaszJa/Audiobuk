@@ -124,11 +124,13 @@ fun PlayerScreen(viewModel: AudioBookViewModel, onBack: () -> Unit) {
     }
 
     if (showChapterSeekDialog) {
+        val isBookZoom = playerLayout == PlayerLayout.CHAPTER_PROGRESS
         ChapterSeekDialog(
-            currentTrack = currentTrack,
-            currentPosition = currentPosition,
-            duration = chapterDuration,
-            onSeek = { viewModel.seekTo(it) },
+            title = if (isBookZoom) stringResource(R.string.book_zoom) else stringResource(R.string.chapter_zoom),
+            subtitle = if (isBookZoom) (currentPlaylist?.name ?: stringResource(R.string.unknown_book)) else (currentTrack?.title ?: stringResource(R.string.current_chapter_placeholder)),
+            currentPosition = if (isBookZoom) globalPosition else currentPosition,
+            duration = if (isBookZoom) totalDuration else chapterDuration,
+            onSeek = { if (isBookZoom) viewModel.seekToGlobal(it) else viewModel.seekTo(it) },
             onDismiss = { showChapterSeekDialog = false }
         )
     }
